@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Clearpath Husky UGV carrying a FARO Focus Premium on a 1.4 m mast.
+     Dimensions: Husky datasheet (990 x 670 x 390 mm, 330 mm wheels), FARO datasheet (230 x 183 x 103 mm, 4.4 kg).
+     For a photoreal Husky mesh, the official husky_description meshes (BSD) can replace the visuals below. -->
+<robot name="husky_faro">
+  <link name="base_link">
+    <visual><origin xyz="0 0 0.27"/><geometry><box size="0.99 0.43 0.26"/></geometry><material name="husky_yellow"><color rgba="0.95 0.76 0 1"/></material></visual>
+    <collision><origin xyz="0 0 0.27"/><geometry><box size="0.99 0.67 0.39"/></geometry></collision>
+    <inertial><mass value="50"/><inertia ixx="1" iyy="1" izz="1" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="front_left_wheel"><visual><geometry><cylinder radius="0.165" length="0.115"/></geometry></visual></link>
+  <link name="front_right_wheel"><visual><geometry><cylinder radius="0.165" length="0.115"/></geometry></visual></link>
+  <link name="rear_left_wheel"><visual><geometry><cylinder radius="0.165" length="0.115"/></geometry></visual></link>
+  <link name="rear_right_wheel"><visual><geometry><cylinder radius="0.165" length="0.115"/></geometry></visual></link>
+  <joint name="front_left_wheel_joint" type="continuous"><parent link="base_link"/><child link="front_left_wheel"/><origin xyz="0.256 0.2775 0.165" rpy="1.5708 0 0"/><axis xyz="0 0 1"/></joint>
+  <joint name="front_right_wheel_joint" type="continuous"><parent link="base_link"/><child link="front_right_wheel"/><origin xyz="0.256 -0.2775 0.165" rpy="1.5708 0 0"/><axis xyz="0 0 1"/></joint>
+  <joint name="rear_left_wheel_joint" type="continuous"><parent link="base_link"/><child link="rear_left_wheel"/><origin xyz="-0.256 0.2775 0.165" rpy="1.5708 0 0"/><axis xyz="0 0 1"/></joint>
+  <joint name="rear_right_wheel_joint" type="continuous"><parent link="base_link"/><child link="rear_right_wheel"/><origin xyz="-0.256 -0.2775 0.165" rpy="1.5708 0 0"/><axis xyz="0 0 1"/></joint>
+  <link name="mast"><visual><origin xyz="0 0 0.69"/><geometry><box size="0.045 0.045 1.38"/></geometry></visual></link>
+  <joint name="mast_joint" type="fixed"><parent link="base_link"/><child link="mast"/><origin xyz="0 0 0.42"/></joint>
+  <link name="faro_focus_premium">
+    <visual><origin xyz="0 0 0.115"/><geometry><box size="0.103 0.183 0.23"/></geometry></visual>
+    <inertial><mass value="4.4"/><inertia ixx="0.03" iyy="0.03" izz="0.02" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <!-- the scanner head turns 0..360 deg about z while it scans (horizontal axis of the instrument) -->
+  <joint name="faro_pan" type="continuous"><parent link="mast"/><child link="faro_focus_premium"/><origin xyz="0 0 1.23"/><axis xyz="0 0 1"/></joint>
+  <link name="scanner_origin"/>
+  <joint name="scanner_origin_joint" type="fixed"><parent link="faro_focus_premium"/><child link="scanner_origin"/><origin xyz="0 0 0.15"/></joint>
+</robot>

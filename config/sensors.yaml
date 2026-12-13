@@ -1,0 +1,55 @@
+# Sensor configuration (Rule 2). Every value the simulation uses for a sensor is here,
+# with the datasheet it comes from. Where the datasheet gives no value, the line says
+# "estimate" and why. Accuracy values are used as one-sigma (FARO states its accuracy
+# specifications are standard deviations), i.e. not best-case.
+
+tls_faro_focus_premium:
+  product: FARO Focus Premium (150 m model) terrestrial laser scanner
+  datasheet: https://content.dicarlotech.com/hubfs/FARO/Premium/Brochure-FocusPremium-ENG-0925.pdf
+  comparison_sheet: https://content.dicarlotech.com/hubfs/2025%20FARO%20Premium%20Max%20Premium%20200%20%26%20Focus%20X330%20Comparison.pdf
+  field_of_view_deg: {horizontal: 360, vertical: 300}      # datasheet
+  el_min_deg: -60                                         # 300 deg vertical FOV -> -60..+90
+  el_max_deg: 90
+  resolution_setting: "1/2 (3.1 mm @ 10 m)"
+  angular_step_rad: 0.00031                               # 3.1 mm @ 10 m
+  max_point_rate_hz: 2000000                              # "up to 2 Mpts/s" (datasheet)
+  min_range_m: 0.6                                        # datasheet minimum range
+  max_range_m: 40.0                                       # we only use returns < 40 m
+  ranging_error_m: 0.001                                  # "+-1 mm ranging error" (systematic, per scan)
+  range_ppm: 0                                            # beyond 25 m add 0.1 mm/m (we stay < 25 m in planning)
+  range_noise_m_at_10m: 0.0004                            # estimate: datasheet noise depends on reflectivity; 0.4 mm @10 m used
+  angular_accuracy_rad: 0.0000873                         # 18 arcsec class (3D accuracy 2 mm @ 10 m, datasheet)
+  three_d_accuracy: "2 mm @ 10 m, 3.5 mm @ 25 m"          # datasheet
+  scan_time_model: "15 s setup + points / 1.0 Mpts/s (estimate from point rate at 1/2 resolution)"
+  scan_overhead_s: 15
+  effective_point_rate_hz: 1000000
+  battery_h: 4                                            # "about 4 hours" (datasheet)
+  charge_h: 2.5                                           # estimate
+  mass_kg: 4.4                                            # datasheet
+  dimensions_mm: [230, 183, 103]                          # datasheet
+
+registration_sphere:
+  product: 145 mm scanning reference sphere with magnetic base (FARO / Leica type)
+  note: fiducials are not perception sensors (FAQ); surveyed once at commissioning.
+  radius_m: 0.0725
+  survey_sigma_m: 0.0002                                  # surveyed with a laser tracker (AT960 MPE 15 um + 6 um/m)
+
+amr_clearpath_husky:
+  product: Clearpath Robotics Husky A300 UGV with 1.4 m scanner mast
+  datasheet: https://clearpathrobotics.com/husky-a300-unmanned-ground-vehicle-robot/
+  max_speed_m_s: 1.0
+  planning_speed_m_s: 0.5                                 # near the aircraft
+  odometry_sigma_per_m: 0.02                              # estimate (wheel odometry, 2 % of distance)
+  yaw_sigma_deg_per_m: 0.2                                # estimate
+  loc_sigma_m: 0.05                                       # estimate: 2D-lidar localisation against the hangar map
+  loc_yaw_sigma_deg: 0.5                                  # estimate
+  footprint_m: [0.99, 0.70]
+  scanner_height_m: 1.8
+
+crane_sensor_head:
+  product: existing hangar double-girder bridge crane + four-fall hoist; FARO Focus on a stabilised head
+  bridge_speed_m_s: 0.5                                   # estimate: typical 30 m/min bridge travel
+  trolley_speed_m_s: 0.33                                 # estimate: typical 20 m/min
+  hoist_speed_m_s: 0.13                                   # estimate: typical 8 m/min
+  position_sigma_m: 0.005                                 # encoders + laser distance sensors (prior only)
+  yaw_sigma_deg: 1.0

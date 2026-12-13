@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Existing hangar double-girder crane (bridge, trolley, hoist) with a stabilised sensor head on
+     four falls carrying an inverted FARO Focus Premium. Bridge / trolley / hoist are prismatic joints. -->
+<robot name="crane_head_faro">
+  <link name="hangar"/>
+  <link name="bridge"/><link name="trolley"/><link name="head_frame">
+    <visual><origin xyz="0 0 0.3"/><geometry><box size="0.7 0.7 0.4"/></geometry></visual>
+    <collision><origin xyz="0 0 0.3"/><geometry><box size="0.7 0.7 0.7"/></geometry></collision>
+  </link>
+  <joint name="bridge_travel" type="prismatic"><parent link="hangar"/><child link="bridge"/><axis xyz="1 0 0"/>
+    <limit lower="-37" upper="37" velocity="0.5" effort="1e5"/></joint>
+  <joint name="trolley_travel" type="prismatic"><parent link="bridge"/><child link="trolley"/><axis xyz="0 1 0"/>
+    <limit lower="-33" upper="33" velocity="0.33" effort="1e5"/></joint>
+  <joint name="hoist" type="prismatic"><parent link="trolley"/><child link="head_frame"/><origin xyz="0 0 20.0"/><axis xyz="0 0 -1"/>
+    <limit lower="1.7" upper="17.5" velocity="0.13" effort="1e5"/></joint>
+  <link name="faro_focus_premium"><visual><origin xyz="0 0 -0.115"/><geometry><box size="0.103 0.183 0.23"/></geometry></visual></link>
+  <joint name="faro_pan" type="continuous"><parent link="head_frame"/><child link="faro_focus_premium"/><origin xyz="0 0 0.1" rpy="3.14159 0 0"/><axis xyz="0 0 1"/></joint>
+</robot>

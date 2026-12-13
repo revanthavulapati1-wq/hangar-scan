@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangar Scan – autonomous scan simulation</title>
+<style>
+  :root{--bg:#0e0f12;--panel:#171a20;--line:#2a2f39;--fg:#e6e6e6;--mut:#9aa3b2;--acc:#f5c518;--bad:#ff5a5a;--ok:#4cd6a0}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0;font-weight:600} header .tag{color:var(--acc);font-family:ui-monospace,monospace;font-size:12px}
+  main{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 49px)}
+  aside{border-right:1px solid var(--line);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .card h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
+  button,select,input[type=file]{font:inherit;color:var(--fg);background:#232833;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+  button.primary{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600} button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .mut{color:var(--mut);font-size:12px}
+  #view{position:relative} canvas{display:block}
+  #hud{position:absolute;left:12px;top:12px;background:#000a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace}
+  #legend{position:absolute;right:12px;top:12px;background:#000a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12px ui-monospace,monospace}
+  #legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+  #log{font:11px/1.4 ui-monospace,monospace;max-height:260px;overflow:auto;white-space:pre-wrap;color:#cfd6e2}
+  #log .collision{color:var(--bad);font-weight:700}
+  #bar{position:absolute;left:12px;right:12px;bottom:12px;background:#000b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;gap:10px;align-items:center}
+  #bar input[type=range]{flex:1} .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px} .kv b{color:#fff}
+  a{color:var(--acc)} .pill{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Hangar Scan – autonomous scanning simulation</h1><span class="tag">2× Husky A300 + FARO Focus Premium · crane-borne FARO · sphere/hangar-map registration</span></header>
+<main>
+<aside>
+  <div class="card">
+    <h2>1 · Upload object STL</h2>
+    <input type="file" id="stl" accept=".stl">
+    <div class="row" style="margin-top:8px">
+      <label><input type="radio" name="mode" value="live" checked> Live</label>
+      <label><input type="radio" name="mode" value="background"> Background</label>
+      <button class="primary" id="go">Run</button>
+    </div>
+    <p class="mut">Live: watch the run while it computes, with fast-forward. Background: the run continues on the server; keep the link to download the report and the PLY when it is done. The hangar is the challenge hangar. Only the simulator reads your STL; the planning and stitching code uses sensor data only.</p>
+    <div id="jobinfo" class="mut"></div>
+  </div>
+  <div class="card">
+    <h2>2 · Run status</h2>
+    <div class="kv" id="stats"><span>state</span><b>–</b></div>
+    <div class="row" style="margin-top:8px" id="dl"></div>
+  </div>
+  <div class="card">
+    <h2>Layers</h2>
+    <div class="row">
+      <label><input type="checkbox" id="L_obj" checked> object</label>
+      <label><input type="checkbox" id="L_pts" checked> point cloud</label>
+      <label><input type="checkbox" id="L_path" checked> paths</label>
+      <label><input type="checkbox" id="L_fov" checked> fields of view</label>
+      <label><input type="checkbox" id="L_tgt" checked> spheres</label>
+      <label><input type="checkbox" id="L_roof"> roof</label>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="v_reset">Reset view</button><button id="v_top">Top view</button><button id="v_below">Below the wing</button></div>
+  </div>
+  <div class="card"><h2>Run log</h2><div id="log"></div></div>
+</aside>
+<div id="view">
+  <div id="hud">sim time <b id="clock">00:00:00</b></div>
+  <div id="legend">
+    <div><i style="background:#3fa7ff"></i>AMR 1 · FARO Focus Premium</div>
+    <div><i style="background:#ff6ad5"></i>AMR 2 · FARO Focus Premium</div>
+    <div><i style="background:#57e39b"></i>Crane head · FARO Focus Premium</div>
+    <div><i style="background:#f5c518"></i>registration sphere</div>
+    <div><i style="background:#ff3b3b"></i>collision</div>
+  </div>
+  <div id="bar">
+    <button id="play">▶</button>
+    <select id="speed"><option>1</option><option>10</option><option selected>60</option><option>200</option><option>600</option></select><span class="mut">× speed</span>
+    <input type="range" id="scrub" min="0" max="1000" value="0">
+    <button id="end">Jump to end</button>
+  </div>
+</div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>
